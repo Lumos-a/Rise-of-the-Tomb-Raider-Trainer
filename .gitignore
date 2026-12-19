@@ -1,0 +1,6 @@
+*
+!/.gitignore
+!/README.md
+!/源代码/
+!/源代码/*.cs
+!/源代码/Build.ps1

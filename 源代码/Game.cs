@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -146,6 +146,8 @@ partial class Session {
   return id==0x8863BA99||id==0xAA96C1D1||id==0x5C522579||id==0xB62B6E6C||id==0xA230E397;
  }
  public int Materials;
+ public bool CoinReady;
+ const uint AncientCoin=0xE42682B1;
  int Limit(int type,int fallback=100){
   long count=m.Q(inv+0x328);
   if(count==0)return fallback;
@@ -168,7 +170,7 @@ partial class Session {
    Memory.Check(items.Count<size&&!items.ContainsKey(a)&&(uint)m.I(a+8)%(ulong)cap==(ulong)i);
    items.Add(a,m.I(a+8));
   }
-  Memory.Check(items.Count==size&&items.Values.Distinct().Count()==size);Ammo=0;Materials=0;
+  Memory.Check(items.Count==size&&items.Values.Distinct().Count()==size);Ammo=0;Materials=0;CoinReady=false;
   long table=0;
   if(On[9]){
    long root=m.Q(m.B+0x2d57430);
@@ -179,7 +181,11 @@ partial class Session {
    long a=entry.Key;int n=m.W(a+12),peak;
    uint key=(uint)entry.Value;
    int index=Array.IndexOf(MaterialIds,key);
-   if(On[9]&&key!=0&&index>0){
+   if(On[7]&&key==AncientCoin){
+    peak=Limit(entry.Value,0);
+    if(peak!=850||n>peak)continue;
+    CoinReady=true;
+   }else if(On[9]&&key!=0&&index>0){
     long def=table+96*index;
     if((uint)m.I(def)!=key||m.I(def+8)!=1)continue;
     peak=Limit(entry.Value,0);
@@ -194,7 +200,7 @@ partial class Session {
    }else continue;
    if(n>=peak)continue;
    Memory.Check(Validate()>=1&&Is(m,inv,V,owner));
-   if(index>0)Memory.Check(Limit(entry.Value,0)==peak);
+   if(index>0||key==AncientCoin)Memory.Check(Limit(entry.Value,0)==peak);
    Memory.Check(m.Q(inv+0x3a8)==bank&&m.Q(bank+40)==tab&&m.Q(bank+56)==size&&m.Q(bank+64)==cap&&m.I(a+8)==entry.Value&&m.W(a+12)==n);
    m.Put(a+12,BitConverter.GetBytes((ushort)peak));
   }
@@ -260,7 +266,8 @@ partial class Session {
    if(n!=current)Health(n);last=n;
   }else last=current;
   if(!On[4])reserves.Clear();
-  if(On[4]||On[9])Refill();
+  if(On[4]||On[7]||On[9])Refill();
+  UpdateDamage();
   if(On[5])TopUpClips();
   if(xp!=0&&!On[8]){
    try{Skills=m.I(xp+0x44);}catch(InvalidDataException){Skills=-1;}
@@ -272,6 +279,7 @@ partial class Session {
  }
  public void Stop(){
   Array.Clear(On,0,On.Length);reserves.Clear();
+  RestoreDamage();
   if(applied!=original)Scale(original,Validate());
  }
 }

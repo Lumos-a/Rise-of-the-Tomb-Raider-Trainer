@@ -63,6 +63,37 @@ class Tests:Memory {
   Ptr(cfg+0x30,mode);Set(cfg+0x38,1);Set(def,7);Set(w+0x588,4);
   Set(mode+16,unchecked((int)0xB62B6E6C));Set(700008,I(mode+16));
   s.SetGuns(new[]{w});s.On[5]=true;s.TickAlive();Check(s.Clip==7&&I(w+0x588)==7&&W(700012)==30);
+  Put(w+0x488,BitConverter.GetBytes(1.3f));s.On[1]=true;
+  s.TickAlive();s.TickAlive();Check(s.DamageReady&&BitConverter.ToSingle(Read(w+0x488,4),0)==2.6f);
+  s.DamageFactor=4;s.TickAlive();Check(BitConverter.ToSingle(Read(w+0x488,4),0)==5.2f);
+  s.On[1]=false;s.TickAlive();Check(!s.DamageReady&&BitConverter.ToSingle(Read(w+0x488,4),0)==1.3f);
+  s.On[1]=true;s.TickAlive();s.Stop();Check(BitConverter.ToSingle(Read(w+0x488,4),0)==1.3f);
+  s.On[1]=true;Set(mode+16,unchecked((int)0x8863BA99));s.TickAlive();Check(!s.DamageReady);
+  Set(mode+16,unchecked((int)0xB62B6E6C));s.TickAlive();Put(w+0x488,BitConverter.GetBytes(1.5f));s.Stop();
+  Check(BitConverter.ToSingle(Read(w+0x488,4),0)==1.5f);
+  s.On[5]=true;
+  {
+   const long ak=3800000,akOwner=3900000,akMode=4000000,akDef=4100000;
+   Ptr(ak,B+0xd5c700);Ptr(ak+24,B+0xd5c730);Ptr(ak+8,akOwner);Ptr(ak+0x330,1L<<32);
+   Ptr(akOwner+104,(1L<<32)+2);Ptr(e+576+280,(1L<<32)+2);
+   Set(e+576+208,1);Ptr(e+576+216,3250000);
+   Ptr(ak+0x560,akMode);Ptr(ak+0x2b8,akDef);Set(akMode+16,unchecked((int)0x5C522579));
+   Put(ak+0x488,BitConverter.GetBytes(1.2f));Put(w+0x488,BitConverter.GetBytes(1.3f));
+   s.SetGuns(new[]{w,ak});s.On[1]=true;s.DamageFactor=2;s.TickAlive();s.TickAlive();
+   Func<long,float> damage=addr=>BitConverter.ToSingle(Read(addr+0x488,4),0);
+   Check(damage(w)==2.6f&&damage(ak)==2.4f);
+   Put(ak+0x488,BitConverter.GetBytes(1.2f));s.TickAlive();Check(damage(ak)==2.4f);
+   s.Stop();Check(damage(ak)==1.2f&&damage(w)==1.3f);
+   Put(ak+0x488,BitConverter.GetBytes(1f));s.On[1]=true;s.TickAlive();Check(damage(ak)==2f);
+   s.On[1]=false;s.TickAlive();Check(damage(ak)==1f);
+   Set(akMode+16,unchecked((int)0xA230E397));s.On[1]=true;s.TickAlive();s.TickAlive();
+   Check(damage(ak)==2f&&damage(w)==2.6f);s.Stop();Check(damage(ak)==1f&&damage(w)==1.3f);
+   Put(ak+0x488,BitConverter.GetBytes(1.2f));s.On[1]=true;s.TickAlive();Check(damage(ak)==1.2f);s.Stop();
+   Console.WriteLine("PASS shotgun multiplier, stop and unknown upgrade exclusion");
+   s.SetGuns(new[]{w});s.On[5]=true;
+   Console.WriteLine("PASS AK and pistol independent baselines, reset, recovery and stop");
+  }
+  Console.WriteLine("PASS pistol multiplier, no stacking, restore, bow and external change");
   Set(w+0x4b8,2);s.TickAlive();Check(I(w+0x588)==9);
   Set(700012,3);Set(w+0x588,1);s.TickAlive();Check(I(w+0x588)==3&&W(700012)==3);
   Set(w+0x588,1);Set(700012,0);s.TickAlive();Check(I(w+0x588)==1);
@@ -102,6 +133,16 @@ class Tests:Memory {
   foreach(uint skip in new uint[]{0,0xE42682B1,0x8A42A581,0x9CDA8C92,0x8863BA99}){
    Set(710008,(int)skip);Set(700008,(int)skip);Set(700012,3);s.TickAlive();Check(W(700012)==3&&s.Materials==0);
   }
+  s.Stop();
+  const int coin=unchecked((int)0xE42682B1);
+  Set(700008,coin);Set(710008,coin);Set(710012,850);Set(700012,18);
+  s.On[7]=true;s.TickAlive();Check(s.CoinReady&&W(700012)==850);
+  Set(700012,650);s.TickAlive();Check(W(700012)==850);
+  Set(710012,849);Set(700012,18);s.TickAlive();Check(!s.CoinReady&&W(700012)==18);
+  Set(710012,850);Set(700012,851);s.TickAlive();Check(W(700012)==851&&!s.CoinReady);
+  Set(700008,0x5F28F125);Set(700012,2);s.TickAlive();Check(W(700012)==2&&!s.CoinReady);
+  s.Stop();Set(700008,coin);Set(700012,18);s.TickAlive();Check(W(700012)==18);
+  Console.WriteLine("PASS coins: refill, purchase simulation, capacity guard, isolation and stop");
   s.Stop();Set(700008,0x5F28F125);Set(710008,0x5F28F125);s.On[4]=true;
   s.TickAlive();Set(700012,1);s.TickAlive();Check(W(700012)==1);
   s.Stop();Set(700008,unchecked((int)0xB62B6E6C));Set(710008,unchecked((int)0xB62B6E6C));Set(710012,10);
@@ -121,7 +162,7 @@ class Tests:Memory {
   Component(h2,Session.H);Ptr(h2+0x2a8,d2);Ptr(d2,B+0xd28de0);Ptr(d2+8,h2+24);
   Set(h2+0x2c4,120);Set(d2+40,90);Put(d2+44,BitConverter.GetBytes(90f));
   var fresh=Session.Select(this,new List<long>{p},new List<long>{h2},new List<long>());
-  keep.Wanted[9]=true;fresh.ConfirmAlive();fresh.AdoptScale(same);Check(keep.Apply(fresh)&&!fresh.On[4]&&keep.Wanted[4]&&!fresh.On[9]&&keep.Wanted[9]);
+  keep.Wanted[7]=keep.Wanted[9]=true;fresh.ConfirmAlive();fresh.AdoptScale(same);Check(keep.Apply(fresh)&&!fresh.On[4]&&keep.Wanted[4]&&!fresh.On[7]&&keep.Wanted[7]&&!fresh.On[9]&&keep.Wanted[9]);
   fresh.TickAlive();Check(fresh.Max==240&&fresh.Life==180);
   keep.Clear();keep.Apply(fresh);fresh.TickAlive();Check(fresh.Max==120&&!keep.Any&&Array.IndexOf(fresh.On,true)==-1);
   keep.Wanted[0]=true;keep.Clear();keep.Apply(same);same.TickAlive();Check(same.Max==100&&!same.On[0]);
@@ -160,7 +201,3 @@ class Tests:Memory {
   Check(!Game.Match(f));Console.WriteLine("PASS wrong hash");
  }
 }
-
-
-
-

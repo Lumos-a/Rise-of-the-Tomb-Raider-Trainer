@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 partial class Session {
@@ -21,12 +21,17 @@ partial class Session {
   return member>65535&&m.Q(member)==m.B+0xd5c320&&m.Q(member+24)==entityId;
  }
  int ClipLimit(long w){
-  if(!Owned(w)||m.W(w+0x580)!=0||m.W(w+0x584)!=0||m.I(w+0x56c)!=0)return 0;
+  if(!Owned(w)||m.I(w+0x56c)!=0)return 0;
+  int index=m.W(w+0x580);
+  if(index>1||m.W(w+0x584)!=index)return 0;
   long ds=m.Q(w+0x6e0);
-  if(m.Q(ds)!=m.B+0xd5c660||m.Q(ds+8)!=w+24||m.I(ds+44)!=0||m.I(ds+40)!=0)return 0;
+  if(m.Q(ds)!=m.B+0xd5c660||m.Q(ds+8)!=w+24||m.I(ds+44)!=index||m.I(ds+40)!=0)return 0;
   long cfg=m.Q(w+0x578),def=m.Q(w+0x2b8),mode=m.Q(w+0x560);
-  if(m.I(def+0x300)<1||m.Q(def+0x2f8)!=cfg||m.Q(cfg+0x30)!=mode||m.I(cfg+0x38)<1||m.I(mode+4)!=0)return 0;
+  long first=m.Q(def+0x2f8);
+  if(first<=65535||m.I(def+0x300)<=index||first+0x358L*index!=cfg||m.Q(cfg+0x30)!=mode||m.I(cfg+0x38)<1||m.I(mode+4)!=0)return 0;
   uint ammo=(uint)m.I(mode+16);
+  // Build 9575745: secondary profile confirmed for regular pistol rounds only.
+  if(index==1&&ammo!=0xB62B6E6C)return 0;
   if(ammo!=0xB62B6E6C&&ammo!=0xAA96C1D1&&ammo!=0x5C522579&&ammo!=0xA230E397)return 0;
   int max=m.I(m.Read(cfg+0xac,1)[0]==0?def:cfg+0xb0)+m.I(w+0x4b8);
   if(max<2||max>250)return 0;

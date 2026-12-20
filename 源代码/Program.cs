@@ -94,6 +94,16 @@ class Tests:Memory {
    Console.WriteLine("PASS AK and pistol independent baselines, reset, recovery and stop");
   }
   Console.WriteLine("PASS pistol multiplier, no stacking, restore, bow and external change");
+  Set(def,8);Set(def+0x300,7);Set(w+0x580,1);Set(w+0x584,1);Set(weaponState+44,1);
+  Ptr(w+0x578,cfg+0x358);Ptr(cfg+0x358+0x30,mode);Set(cfg+0x358+0x38,1);
+  Set(w+0x588,4);s.TopUpClips(true);Check(s.Capacity==8&&s.Clip==4&&I(w+0x588)==4);
+  s.TickAlive();Check(I(w+0x588)==8&&W(700012)==30);
+  Set(w+0x588,4);Set(weaponState+44,0);s.TickAlive();Check(I(w+0x588)==4);
+  Set(weaponState+44,1);Set(mode+16,unchecked((int)0x5C522579));Set(700008,I(mode+16));
+  s.TickAlive();Check(I(w+0x588)==4);
+  Set(mode+16,unchecked((int)0xB62B6E6C));Set(700008,I(mode+16));
+  Set(def,7);Set(def+0x300,1);Set(w+0x580,0);Set(w+0x584,0);Set(weaponState+44,0);Ptr(w+0x578,cfg);
+  Console.WriteLine("PASS second pistol profile 4/8, read-only, mismatched state and rifle exclusion");
   Set(w+0x4b8,2);s.TickAlive();Check(I(w+0x588)==9);
   Set(700012,3);Set(w+0x588,1);s.TickAlive();Check(I(w+0x588)==3&&W(700012)==3);
   Set(w+0x588,1);Set(700012,0);s.TickAlive();Check(I(w+0x588)==1);

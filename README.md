@@ -6,6 +6,10 @@
 
 适用于《古墓丽影：崛起》Steam **Build 9575745** 的 Windows x64 单人战役修改器。界面为简体中文，支持死亡或读档后重新识别角色，并在同一游戏进程内恢复已选开关。
 
+### v0.2.1 手枪免换弹修复
+
+修复 Num 6 跳过第二套手枪配置的问题。现在可识别该配置下使用普通弹药的 8 发手枪。模拟测试已验证从 4 发补至 8 发，游戏内只读检查确认能同时识别手枪、AK 和霰弹枪。该手枪配置尚未进行连续射击实测。
+
 ### v0.2.0 更新说明
 
 - **Num 2 · 枪械伤害倍率**　可调 0.1～10 倍，默认 2 倍。实测手枪单发从 655 提升到 1310，AK 从 1008 提升到 2016。霰弹枪为实验支持，命中弹丸数会影响总伤害，尚未确认精确倍数。
@@ -42,6 +46,10 @@
 ## English
 
 A Windows x64 trainer for the offline single-player campaign of *Rise of the Tomb Raider*, Steam **Build 9575745**. The desktop interface is in Simplified Chinese. Selected features resume after respawning or loading a save within the same game process. The table above lists the default controls.
+
+### v0.2.1 pistol reload fix
+
+Fixed Num 6 skipping the second pistol configuration. The trainer now recognizes its eight-round magazine with standard ammunition. A simulation verified the refill from four rounds to eight. A read-only in-game check detected the pistol, AK and shotgun together. Sustained fire with this pistol configuration has yet to be tested in game.
 
 ### v0.2.0 changes
 
